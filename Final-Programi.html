@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Final Sınav Programı</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,400;0,600;0,700;0,800&display=swap">
+<style>
+/* Final exam programme: day-by-day list, PDF-like table, search, per-instructor filter, add to calendar. Same palette as the other faculty pages. */
+:root {
+  --bg: #FFFFFF; --ink: #363636; --muted: #6A6469; --line: #E6E0E2; --line-strong: #C9B6BC;
+  --brand: #9B2441; --brand-ink: #640013; --brand-soft: #FFF5F6; --bar: #F3EFF0; --uni: #3B5A7A; --uni-soft: #EEF3F8;
+  --font: 'Open Sans', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 15px; line-height: 1.5; padding: 16px max(16px, env(safe-area-inset-right)) 24px max(16px, env(safe-area-inset-left)); }
+button, input, select { font: inherit; color: inherit; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.wrap { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.top { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 16px; flex-wrap: wrap; }
+h1 { margin: 0; font-size: 1.375rem; line-height: 1.25; font-weight: 700; color: var(--brand-ink); }
+.sub { margin: 2px 0 0; font-size: 0.875rem; color: var(--muted); }
+.back { font-size: 0.8125rem; color: var(--muted); text-underline-offset: 3px; }
+.back:hover { color: var(--brand); }
+.framed .back { display: none; }
+
+.status { margin: 0; padding: 10px 14px; border-radius: 8px; background: var(--brand-soft); border: 1px solid var(--line-strong); font-size: 0.9375rem; color: var(--brand-ink); font-weight: 600; }
+.status[hidden] { display: none; }
+
+.ctl { display: flex; flex-direction: column; gap: 10px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.lab { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-right: 4px; }
+.chip { background: var(--bg); border: 1px solid var(--brand); border-radius: 6px; padding: 6px 14px; min-height: 40px; font-size: 0.875rem; cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--brand-soft); color: var(--brand-ink); border-color: var(--brand-ink); font-weight: 600; box-shadow: 0 1px 4px rgba(100, 0, 19, 0.18); }
+.fields { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 10px; }
+.search { position: relative; }
+.search input { width: 100%; min-height: 44px; padding: 8px 40px 8px 14px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--bg); font-size: 1rem; }
+.search input::placeholder { color: var(--muted); }
+.search button { position: absolute; right: 4px; top: 4px; width: 36px; height: 36px; border: 0; background: none; border-radius: 6px; cursor: pointer; color: var(--muted); font-size: 1rem; }
+.search button[hidden] { display: none; }
+select { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--bg); font-size: 0.9375rem; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+.count { margin: 0; font-size: 0.8125rem; color: var(--muted); }
+.btn { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border: 1px solid var(--brand); border-radius: 6px; background: var(--bg); color: var(--brand-ink); font-size: 0.8125rem; font-weight: 600; cursor: pointer; }
+.btn:hover { background: var(--brand-soft); }
+.btn[hidden] { display: none; }
+.lnk { background: none; border: 0; padding: 0; min-height: 0; color: var(--brand-ink); text-decoration: underline; text-underline-offset: 3px; font-size: 0.8125rem; font-weight: 600; cursor: pointer; }
+
+/* day list */
+.day { display: flex; flex-direction: column; gap: 10px; }
+.day + .day { margin-top: 8px; }
+.dh { display: flex; align-items: baseline; gap: 10px; margin: 0; padding-bottom: 6px; border-bottom: 2px solid var(--brand); font-size: 1rem; color: var(--brand-ink); }
+.dh small { font-size: 0.8125rem; font-weight: 600; color: var(--muted); }
+.badge { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; background: var(--brand); color: #fff; }
+.list { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.card { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 12px; border: 1px solid var(--line-strong); border-left: 4px solid var(--brand); border-radius: 8px; background: var(--bg); }
+.card.sp { border-left-color: var(--uni); background: var(--uni-soft); }
+.tm { font-weight: 700; color: var(--brand-ink); font-variant-numeric: tabular-nums; font-size: 0.9375rem; line-height: 1.35; }
+.tm span { display: block; font-weight: 600; color: var(--muted); font-size: 0.8125rem; }
+.card.sp .tm { color: var(--uni); }
+.nm { margin: 0; font-size: 1rem; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.mt { margin: 2px 0 0; font-size: 0.875rem; color: var(--muted); }
+.mt b { color: var(--ink); font-weight: 600; }
+.note2 { margin: 4px 0 0; font-size: 0.875rem; }
+.ics { background: none; border: 1px solid var(--line-strong); border-radius: 4px; padding: 2px 9px; min-height: 32px; font-size: 0.75rem; font-weight: 600; color: var(--brand-ink); cursor: pointer; white-space: nowrap; }
+.ics:hover { border-color: var(--brand); background: var(--brand-soft); }
+.none { padding: 28px 16px; text-align: center; color: var(--muted); border: 1px dashed var(--line-strong); border-radius: 8px; }
+.dim { opacity: 0.35; }
+
+/* table */
+.tw { overflow-x: auto; border: 1px solid var(--line-strong); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; min-width: 880px; table-layout: fixed; }
+th, td { border: 1px solid var(--line); padding: 6px 7px; vertical-align: top; font-size: 0.78rem; text-align: left; }
+thead th { background: var(--bar); color: var(--brand-ink); font-size: 0.75rem; text-align: center; position: sticky; top: 0; }
+thead th small { display: block; font-weight: 600; color: var(--muted); }
+th.hr { width: 54px; background: var(--bar); text-align: center; font-variant-numeric: tabular-nums; color: var(--brand-ink); }
+td.sp { background: var(--uni-soft); }
+.ex { padding: 5px 0; border-top: 1px solid var(--line); }
+.ex:first-child { border-top: 0; padding-top: 0; }
+.ex b { display: block; overflow-wrap: anywhere; font-size: 0.78rem; line-height: 1.25; }
+.ex span { display: block; color: var(--muted); line-height: 1.3; }
+.ex i { font-style: normal; color: var(--brand-ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.foot { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; font-size: 0.8125rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 12px; }
+.foot a { color: var(--brand-ink); text-underline-offset: 3px; }
+.note { margin: 0; padding: 10px 14px; border-radius: 8px; background: #FFF0E6; border: 1px solid #F2C9A8; font-size: 0.875rem; }
+@media (max-width: 560px) {
+  .fields { grid-template-columns: minmax(0, 1fr); }
+  .card { grid-template-columns: 58px minmax(0, 1fr); gap: 10px; }
+  .card .ics { grid-column: 2; justify-self: start; }
+}
+@media print { .ctl, .tools .btn, .ics, .status, .back { display: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Final Sınav Programı</h1>
+      <p class="sub">2026-2027 Güz Dönemi · 28 Aralık 2026 – 7 Ocak 2027</p>
+    </div>
+    <a class="back" href="https://bozok.edu.tr/okul/ilahiyat-fakultesi">← İlahiyat Fakültesi ana sayfası</a>
+  </div>
+
+  <p class="status" id="status" hidden></p>
+  <p class="note">Öğrencilerimizin dikkatine: Sınav listeleri Ek Bina zemin kattaki panoya asılacaktır.</p>
+
+  <div class="ctl">
+    <div class="fields">
+      <div class="search">
+        <label class="sr" for="q">Ders veya hoca ara</label>
+        <input id="q" type="search" autocomplete="off" placeholder="Ders veya hoca ara…">
+        <button id="qx" type="button" aria-label="Aramayı temizle" hidden>✕</button>
+      </div>
+      <div>
+        <label class="sr" for="who">Öğretim elemanı</label>
+        <select id="who"><option value="">Tüm öğretim elemanları</option></select>
+      </div>
+    </div>
+    <div class="row" role="group" aria-label="Görünüm">
+      <span class="lab">Görünüm</span>
+      <button type="button" class="chip" id="v-list" aria-pressed="true">Gün gün</button>
+      <button type="button" class="chip" id="v-table" aria-pressed="false">Tablo</button>
+    </div>
+  </div>
+
+  <div class="tools">
+    <p class="count" id="count" aria-live="polite"></p>
+    <span><button type="button" class="btn" id="icsAll" hidden>Listelenen sınavları takvime ekle</button> <button type="button" class="lnk" id="reset" hidden>Filtreyi temizle</button></span>
+  </div>
+
+  <main id="view"></main>
+
+  <div class="foot" id="foot">
+    <a href="Final-Sinav-Programi.pdf" target="_blank" rel="noopener">Programın PDF halini aç</a>
+    <span>Bu sayfa, fakültece yayımlanan final sınav programından hazırlanmıştır; resmî belge PDF’tir.</span>
+  </div>
+</div>
+
+<script>
+/*DATA*/
+/* Düzenleme: her satır bir sınav. d = tarih (yyyy-aa-gg), t = başlangıç saati, e = bitiş (isteğe bağlı), c = ders, h = öğretim elemanları, k = özel blok (ortak/alan dışı), n = not */
+const EX = [
+  { d: '2026-12-28', t: '11:00', c: 'Din Eğitimi', h: ['Dr. Öğr. Üyesi Fatma GÖÇMEN'] },
+  { d: '2026-12-28', t: '13:00', c: 'Kelam', h: ['Prof. Dr. Mehmet TÖZLÜYURT'] },
+  { d: '2026-12-28', t: '15:00', c: 'Özel Öğretim Yöntemleri', h: ['Dr. Öğr. Üyesi Fatma GÖÇMEN'] },
+
+  { d: '2026-12-29', t: '09:00', c: 'Kur’an İlimleri ve Tefsir Usulü', h: ['Dr. Öğr. Üyesi Talha ERDEM', 'Dr. Öğr. Üyesi Nevriye Sümeyra ÇALIK'] },
+  { d: '2026-12-29', t: '11:00', c: 'Osmanlı Türkçesi', h: ['Doç. Dr. Nilüfer ATEŞ'] },
+  { d: '2026-12-29', t: '13:00', c: 'Öğretim Teknolojileri', h: ['Prof. Dr. Ömer DEMİR'] },
+  { d: '2026-12-29', t: '15:00', c: 'Dinler Tarihi', h: ['Dr. Öğr. Üyesi Abdulali ALIEV'] },
+
+  { d: '2026-12-30', t: '09:00', c: 'İslam İbadet Esasları', h: ['Doç. Dr. Sezai BEKDEMİR'] },
+  { d: '2026-12-30', t: '11:00', c: 'Hadis I', h: ['Doç. Dr. Yusuf AKGÜL', 'Arş. Gör. Dr. Murat ÖKTEM'] },
+  { d: '2026-12-30', t: '13:00', c: 'Tefsir II', h: ['Prof. Dr. Talip ÖZDEŞ', 'Doç. Dr. Ali BİNOL'] },
+  { d: '2026-12-30', t: '15:00', c: 'Fıkıh I', h: ['Doç. Dr. Sezai BEKDEMİR'] },
+
+  { d: '2026-12-31', t: '09:00', c: 'İslam İnanç Esasları', h: ['Doç. Dr. Halil ÖZTÜRK'] },
+  { d: '2026-12-31', t: '11:00', c: 'İslam Sanatları Tarihi', h: ['Prof. Dr. Abdulkadir DÜNDAR'] },
+  { d: '2026-12-31', t: '13:00', c: 'Din Sosyolojisi', h: ['Dr. Öğr. Üyesi Melek COŞGUN SOLAK'] },
+  { d: '2026-12-31', t: '15:00', c: 'İslam Mezhepleri Tarihi', h: ['Doç. Dr. Halil ÖZTÜRK'] },
+
+  { d: '2027-01-04', t: '09:00', c: 'Temel Müzik Bilgisi', h: ['Dr. Öğr. Üyesi Hüseyin YÜNER'] },
+  { d: '2027-01-04', t: '09:00', c: 'Kişilik ve Din', h: ['Doç. Dr. Selahattin YAKUT'] },
+  { d: '2027-01-04', t: '09:00', c: 'Tasavvufta Karakter Eğitimi', h: ['Dr. Öğr. Üyesi Edibe BOYRAZ'] },
+  { d: '2027-01-04', t: '09:00', c: 'Genel Türk Din Tarihi', h: ['Dr. Öğr. Üyesi Abdulali ALIEV'] },
+  { d: '2027-01-04', t: '11:00', c: 'İslam Ülkeleri ve Coğrafya Tarihi', h: ['Doç. Dr. Nilüfer ATEŞ'] },
+  { d: '2027-01-04', t: '11:00', c: 'Psikolojiye Giriş', h: ['Doç. Dr. Selahattin YAKUT'] },
+  { d: '2027-01-04', t: '11:00', c: 'Tefsir Çeşitleri', h: ['Dr. Öğr. Üyesi Talha ERDEM'] },
+  { d: '2027-01-04', t: '11:00', c: 'Din Fenomenolojisi', h: ['Dr. Öğr. Üyesi Abdulali ALIEV'] },
+  { d: '2027-01-04', t: '13:00', e: '15:00', c: 'Ortak Dersler', h: [], k: 1 },
+  { d: '2027-01-04', t: '15:00', c: 'Cami Musikisi Uygulamaları', h: ['Dr. Öğr. Üyesi Hüseyin YÜNER'] },
+  { d: '2027-01-04', t: '15:00', c: 'Dini Ahlaki Gelişim Psikolojisi', h: ['Doç. Dr. Selahattin YAKUT'] },
+  { d: '2027-01-04', t: '15:00', c: 'Tasavvuf Psikolojisi', h: ['Dr. Öğr. Üyesi Edibe BOYRAZ'] },
+  { d: '2027-01-04', t: '15:00', c: 'İslam Öncesi Arap Tarihi ve Kültürü', h: ['Dr. Öğr. Üyesi Dadaş MUTALLİM'] },
+
+  { d: '2027-01-05', t: '09:00', e: '11:00', c: 'Alan Dışı Dersler', h: [], k: 1, n: '1. Grup: 09:00–09:45 · 2. Grup: 10:00–10:45' },
+  { d: '2027-01-05', t: '13:00', c: 'İslam Tarihi', h: ['Dr. Öğr. Üyesi Dadaş MUTALLİM'] },
+  { d: '2027-01-05', t: '15:00', c: 'İslam Felsefesi Tarihi', h: ['Dr. Öğr. Üyesi Hatice GÖKTAŞ'] },
+
+  { d: '2027-01-06', t: '09:00', c: 'Kur’an’ın Ana Konuları', h: ['Prof. Dr. Talip ÖZDEŞ'] },
+  { d: '2027-01-06', t: '09:00', c: 'Din ve Mitoloji', h: ['Dr. Öğr. Üyesi Abdulali ALIEV'] },
+  { d: '2027-01-06', t: '09:00', c: 'Din ve Mitoloji', h: ['Dr. Akif GÖÇMEN'] },
+  { d: '2027-01-06', t: '09:00', c: 'Translation and Interpretations of Quran', h: ['Dr. Öğr. Üyesi Yasin GÖKHAN'] },
+  { d: '2027-01-06', t: '11:00', c: 'Eğitime Giriş', h: ['Dr. Öğr. Üyesi İhsan Övge ÖZTÜRK'] },
+  { d: '2027-01-06', t: '13:00', c: 'Eğitimde Ölçme ve Değerlendirme', h: ['Dr. Öğr. Üyesi İhsan Övge ÖZTÜRK'] },
+  { d: '2027-01-06', t: '15:00', c: 'Dini Musiki', h: ['Dr. Öğr. Üyesi Hüseyin YÜNER'] },
+
+  { d: '2027-01-07', t: '11:00', c: 'Arap Dili ve Edebiyatı I', h: ['Prof. Dr. Gülhan TÜRK'] },
+  { d: '2027-01-07', t: '13:30', c: 'Arap Dili ve Belagatı III', h: ['Prof. Dr. Gülhan TÜRK'] },
+  { d: '2027-01-07', t: '15:00', c: 'Din Felsefesi', h: ['Dr. Öğr. Üyesi Münteha BEKİ', 'Dr. Öğr. Üyesi Yasin GÖKHAN'] }
+];
+const NOTE = 'Sınav listeleri Ek Bina zemin kattaki panoya asılacaktır.';
+/*END DATA*/
+
+const TZ = 'Europe/Istanbul';
+const DAYN = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+const MONN = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+const SLOTS = ['09:00', '11:00', '13:00', '15:00'];
+const $ = id => document.getElementById(id);
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+const fold = s => String(s || '').replace(/İ/g, 'i').replace(/I/g, 'ı').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i');
+const pad = n => String(n).padStart(2, '0');
+if (window.self !== window.top) document.documentElement.classList.add('framed');
+
+const parseD = s => { const [y, m, d] = s.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)); };
+const dayLabel = s => { const x = parseD(s); return { a: x.getUTCDate() + ' ' + MONN[x.getUTCMonth()], b: DAYN[x.getUTCDay()], short: pad(x.getUTCDate()) + '.' + pad(x.getUTCMonth() + 1) }; };
+const TITLES = /^(Prof\. Dr\.|Doç\. Dr\.|Dr\. Öğr\. Üyesi|Arş\. Gör\. Dr\.|Arş\. Gör\.|Öğr\. Gör\.|Dr\.)\s+/;
+const bare = h => h.replace(TITLES, '');
+const toMin = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+const slotOf = t => { const m = toMin(t); let r = SLOTS[0]; SLOTS.forEach(s => { if (toMin(s) <= m) r = s; }); return r; };
+
+/* "today" in Istanbul; ?bugun=2026-12-29 lets you preview other days */
+function todayStr() {
+  const q = new URLSearchParams(location.search).get('bugun'); if (/^\d{4}-\d{2}-\d{2}$/.test(q || '')) return q;
+  return new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+}
+const TODAY = todayStr();
+const DATES = [...new Set(EX.map(x => x.d))].sort();
+
+/* ---- state ---- */
+const S = { q: '', who: '', view: 'list' };
+const people = [...new Set(EX.flatMap(x => x.h.map(bare)))].sort((a, b) => a.localeCompare(b, 'tr'));
+const whoSel = $('who');
+people.forEach(p => { const o = document.createElement('option'); o.value = p; o.textContent = p; whoSel.appendChild(o); });
+const pw = new URLSearchParams(location.search).get('hoca');
+if (pw) { const f = people.find(p => fold(p) === fold(pw)); if (f) { S.who = f; whoSel.value = f; } }
+
+function matches(x) {
+  if (S.who && !x.h.some(h => bare(h) === S.who)) return false;
+  if (S.q) { const hay = fold(x.c + ' ' + x.h.join(' ') + ' ' + (x.n || '')); if (!fold(S.q).split(/\s+/).filter(Boolean).every(w => hay.includes(w))) return false; }
+  return true;
+}
+const filtered = () => EX.filter(matches);
+const filtering = () => !!(S.q || S.who);
+
+/* ---- status line ---- */
+function status() {
+  const box = $('status'), first = DATES[0], last = DATES[DATES.length - 1];
+  const days = (a, b) => Math.round((parseD(b) - parseD(a)) / 86400000);
+  let t = '';
+  if (TODAY < first) { const n = days(TODAY, first); t = 'Final sınavları ' + dayLabel(first).a + ' ' + dayLabel(first).b + ' günü başlıyor' + (n > 1 ? ' · ' + n + ' gün kaldı' : ' · yarın'); }
+  else if (TODAY > last) t = 'Final sınavları sona erdi.';
+  else {
+    const today = EX.filter(x => x.d === TODAY && !x.k);
+    if (today.length) t = 'Bugün ' + today.length + ' final sınavı var.';
+    else { const nx = DATES.find(d => d > TODAY); t = nx ? 'Bugün sınav yok · sıradaki sınav günü: ' + dayLabel(nx).a + ' ' + dayLabel(nx).b : 'Final sınavları sona erdi.'; }
+  }
+  box.textContent = t; box.hidden = !t;
+}
+
+/* ---- add to calendar (.ics; Turkey is UTC+3 all year) ---- */
+const icsUtc = ms => { const d = new Date(ms); return d.getUTCFullYear() + pad(d.getUTCMonth() + 1) + pad(d.getUTCDate()) + 'T' + pad(d.getUTCHours()) + pad(d.getUTCMinutes()) + '00Z'; };
+const icsEsc = v => String(v || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+function icsFold(line) {
+  const enc = new TextEncoder(); let out = '', cur = '', n = 0;
+  for (const ch of line) { const b = enc.encode(ch).length; if (n + b > 72) { out += cur + '\r\n '; cur = ''; n = 1; } cur += ch; n += b; }
+  return out + cur;
+}
+function veventOf(x) {
+  const [y, mo, d] = x.d.split('-').map(Number), m = toMin(x.t);
+  const st = Date.UTC(y, mo - 1, d, 0, m - 180), en = Date.UTC(y, mo - 1, d, 0, (x.e ? toMin(x.e) : m + 60) - 180);
+  let h = 5381; const key = x.d + x.t + x.c + x.h.join(); for (let i = 0; i < key.length; i++) h = ((h << 5) + h + key.charCodeAt(i)) >>> 0;
+  const desc = [x.h.join(', '), x.n, NOTE].filter(Boolean).join('\n');
+  return ['BEGIN:VEVENT', 'UID:' + h.toString(16) + '-' + x.d.replace(/-/g, '') + '@final-programi', 'DTSTAMP:' + icsUtc(Date.now()),
+    'DTSTART:' + icsUtc(st), 'DTEND:' + icsUtc(en), 'SUMMARY:' + icsEsc('Final sınavı: ' + x.c), 'DESCRIPTION:' + icsEsc(desc), 'END:VEVENT'];
+}
+function downloadIcs(list, name) {
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//YOBU Ilahiyat Fakultesi//Final Programi//TR', 'CALSCALE:GREGORIAN'];
+  list.forEach(x => L.push(...veventOf(x))); L.push('END:VCALENDAR');
+  const blob = new Blob([L.map(icsFold).join('\r\n') + '\r\n'], { type: 'text/calendar;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+
+/* ---- views ---- */
+function timeBox(x) { const b = el('div', 'tm', x.t); if (x.e) b.appendChild(el('span', null, '– ' + x.e)); return b; }
+function card(x) {
+  const li = el('li', 'card' + (x.k ? ' sp' : ''));
+  li.appendChild(timeBox(x));
+  const w = el('div'); w.appendChild(el('p', 'nm', x.c));
+  if (x.h.length) { const m = el('p', 'mt'); x.h.forEach((h, i) => { if (i) m.appendChild(document.createTextNode(' · ')); m.appendChild(el('b', null, h)); }); w.appendChild(m); }
+  if (x.n) w.appendChild(el('p', 'note2', x.n));
+  li.appendChild(w);
+  if (!x.k) {
+    const b = el('button', 'ics', 'Takvime ekle'); b.type = 'button'; b.setAttribute('aria-label', x.c + ' sınavını takvime ekle');
+    b.addEventListener('click', () => downloadIcs([x], 'final-sinavi.ics')); li.appendChild(b);
+  }
+  return li;
+}
+function renderList(items) {
+  const v = $('view'); v.textContent = '';
+  const days = [...new Set(items.map(x => x.d))].sort();
+  days.forEach(d => {
+    const sec = el('section', 'day'), L = dayLabel(d), h = el('h2', 'dh', L.a); h.appendChild(el('small', null, L.b));
+    if (d === TODAY) h.appendChild(el('span', 'badge', 'Bugün'));
+    sec.appendChild(h);
+    const ul = el('ul', 'list');
+    items.filter(x => x.d === d).sort((a, b) => toMin(a.t) - toMin(b.t) || a.c.localeCompare(b.c, 'tr')).forEach(x => ul.appendChild(card(x)));
+    sec.appendChild(ul); v.appendChild(sec);
+  });
+}
+function renderTable(items) {
+  const v = $('view'); v.textContent = '';
+  const wrap = el('div', 'tw'), t = el('table'), cap = el('caption', 'sr', 'Final sınav programı tablosu'); t.appendChild(cap);
+  const hr = el('tr'); hr.appendChild(el('th', 'hr', 'Saat'));
+  DATES.forEach(d => { const L = dayLabel(d), th = el('th', null, L.short); th.scope = 'col'; th.appendChild(el('small', null, L.b)); if (d === TODAY) th.style.boxShadow = 'inset 0 -3px 0 var(--brand)'; hr.appendChild(th); });
+  const hd = el('thead'); hd.appendChild(hr); t.appendChild(hd);
+  const body = el('tbody');
+  SLOTS.forEach(s => {
+    const tr = el('tr'), th = el('th', 'hr', s); th.scope = 'row'; tr.appendChild(th);
+    DATES.forEach(d => {
+      const td = el('td'), cell = items.filter(x => x.d === d && slotOf(x.t) === s);
+      const all = EX.filter(x => x.d === d && slotOf(x.t) === s);
+      if (all.some(x => x.k)) td.className = 'sp';
+      all.forEach(x => {
+        const on = cell.includes(x), e = el('div', 'ex' + (on ? '' : ' dim'));
+        e.appendChild(el('b', null, x.c));
+        if (x.t !== s || x.e) { const i = el('span'); i.appendChild(el('i', null, x.e ? x.t + '–' + x.e : x.t)); e.appendChild(i); }
+        if (x.h.length) e.appendChild(el('span', null, x.h.join(' · ')));
+        if (x.n) e.appendChild(el('span', null, x.n));
+        td.appendChild(e);
+      });
+      tr.appendChild(td);
+    });
+    body.appendChild(tr);
+  });
+  t.appendChild(body); wrap.appendChild(t); v.appendChild(wrap);
+}
+function render() {
+  const items = filtered(), real = items.filter(x => !x.k);
+  $('count').textContent = filtering() ? real.length + ' sınav listeleniyor' : EX.filter(x => !x.k).length + ' sınav · ' + DATES.length + ' gün';
+  $('icsAll').hidden = !(filtering() && real.length);
+  $('reset').hidden = !filtering();
+  $('qx').hidden = !S.q;
+  $('v-list').setAttribute('aria-pressed', String(S.view === 'list')); $('v-table').setAttribute('aria-pressed', String(S.view === 'table'));
+  if (S.view === 'table') { renderTable(items); return; }
+  if (!items.length) { const v = $('view'); v.textContent = ''; v.appendChild(el('p', 'none', 'Aramanızla eşleşen bir sınav bulunamadı.')); return; }
+  renderList(items);
+}
+$('q').addEventListener('input', e => { S.q = e.target.value.trim(); render(); });
+$('qx').addEventListener('click', () => { $('q').value = ''; S.q = ''; render(); $('q').focus(); });
+whoSel.addEventListener('change', () => { S.who = whoSel.value; render(); });
+$('v-list').addEventListener('click', () => { S.view = 'list'; render(); });
+$('v-table').addEventListener('click', () => { S.view = 'table'; render(); });
+$('reset').addEventListener('click', () => { $('q').value = ''; S.q = ''; S.who = ''; whoSel.value = ''; render(); });
+$('icsAll').addEventListener('click', () => downloadIcs(filtered().filter(x => !x.k), 'final-sinavlarim.ics'));
+status(); render();
+</script>
+</body>
+</html>
