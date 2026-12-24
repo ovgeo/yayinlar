@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Sınav Görev Bulucu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap">
+<style>
+:root {
+  --bg:#FFFFFF; --ink:#363636; --muted:#5F5F5F; --line:#E4E0E1; --line-strong:#B9B2B4;
+  --brand:#9B2441; --brand-ink:#640013; --brand-soft:#FFF5F6; --ok:#1F6F6B; --ok-soft:#EEF7F6; --warn:#8F5F00; --warn-soft:#FFF8E6;
+  --font:'Open Sans',system-ui,-apple-system,'Segoe UI',Arial,sans-serif; color-scheme:light;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;padding:12px 14px 28px;font-family:var(--font);color:var(--ink);font-size:1rem;line-height:1.5}
+html.framed body{padding:4px 2px 12px}
+.wrap{max-width:860px;margin:0 auto}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #1b1b1b;outline-offset:2px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+h1{margin:0;font-size:1.35rem;color:var(--brand-ink);line-height:1.25}
+.sub{margin:2px 0 0;color:var(--muted);font-size:.9rem}
+.tabs{display:flex;gap:6px;margin:14px 0 12px;border-bottom:2px solid var(--line);overflow-x:auto}
+.tab{appearance:none;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:9px 12px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tab[aria-selected=true]{color:var(--brand);border-bottom-color:var(--brand)}
+.tab .n{display:inline-block;min-width:1.4em;padding:0 6px;margin-left:5px;border-radius:99px;background:var(--brand);color:#fff;font-size:.75rem;line-height:1.5}
+.btn{appearance:none;border:1px solid var(--line-strong);background:#fff;border-radius:8px;padding:7px 12px;font-weight:600;font-size:.9rem;cursor:pointer}
+.btn:hover{border-color:var(--brand);color:var(--brand)}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.pri:hover{background:var(--brand-ink);color:#fff}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.sm{padding:4px 9px;font-size:.82rem}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input[type=search],input[type=text],select{width:100%;padding:9px 11px;border:1px solid var(--line-strong);border-radius:8px;background:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;max-height:46vh;overflow:auto;padding:2px}
+.chip{appearance:none;border:1px solid var(--line-strong);background:#fff;border-radius:99px;padding:5px 12px;cursor:pointer;font-size:.9rem}
+.chip:hover{border-color:var(--brand);color:var(--brand)}
+.chip small{color:var(--muted);margin-left:4px}
+.chip.zero{opacity:.65}
+.person{background:var(--brand-soft);border:1px solid #F0D5DA;border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.person h2{margin:0;font-size:1.1rem;color:var(--brand-ink)}
+.person .t{color:var(--muted);font-size:.85rem}
+.person .stats{margin:6px 0 0;font-weight:600}
+.banner{border-radius:10px;padding:9px 12px;margin:0 0 12px;font-weight:600}
+.banner.today{background:var(--brand);color:#fff}
+.banner.next{background:var(--ok-soft);color:var(--ok);border:1px solid #BFE0DD}
+.daytitle{margin:16px 0 6px;font-size:.95rem;font-weight:700;color:var(--brand-ink);text-transform:none;border-bottom:1px solid var(--line);padding-bottom:3px}
+.daytitle .tag{font-size:.72rem;background:var(--brand);color:#fff;border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:1px}
+.card{display:grid;grid-template-columns:64px 1fr;gap:4px 12px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 8px;background:#fff}
+.card.past{opacity:.6}
+.card.chg{border-left:4px solid var(--warn);background:var(--warn-soft)}
+.card .tm{font-weight:700;font-size:1.05rem;color:var(--brand)}
+.card .tm small{display:block;font-weight:400;font-size:.75rem;color:var(--muted)}
+.card .nm{font-weight:700}
+.card .meta{color:var(--muted);font-size:.88rem}
+.card .room{display:inline-block;margin-top:2px;font-weight:600;color:var(--ink)}
+.card .act{grid-column:2;display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.mutedbox{color:var(--muted);padding:12px;border:1px dashed var(--line-strong);border-radius:10px}
+.sect{margin:20px 0 6px;font-weight:700;color:var(--muted);font-size:.85rem;letter-spacing:.03em;text-transform:uppercase}
+.daychips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px}
+.dchip{appearance:none;flex:0 0 auto;border:1px solid var(--line-strong);background:#fff;border-radius:10px;padding:6px 10px;text-align:center;cursor:pointer;min-width:62px}
+.dchip b{display:block;font-size:1.1rem;line-height:1.2}
+.dchip span{font-size:.72rem;color:var(--muted);display:block}
+.dchip[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+.dchip[aria-pressed=true] span{color:#fff}
+.dchip.today{box-shadow:0 0 0 2px var(--brand-soft),0 0 0 3px var(--brand)}
+.slot{margin:14px 0 4px;font-weight:700;color:var(--brand)}
+.course{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 8px}
+.course h3{margin:0;font-size:1rem}
+.course .meta{color:var(--muted);font-size:.88rem}
+.rooms{margin:6px 0 0;padding:0;list-style:none}
+.rooms li{display:flex;gap:10px;padding:3px 0;border-top:1px dashed var(--line);flex-wrap:wrap}
+.rooms .rn{flex:0 0 150px;font-weight:600}
+.rooms .who{flex:1 1 180px}
+.who button{appearance:none;background:none;border:0;padding:0;color:var(--brand);font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.who .ch{font-size:.7rem;background:var(--warn);color:#fff;border-radius:99px;padding:0 7px;margin-left:4px}
+.log{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 8px}
+.log .ty{display:inline-block;font-size:.75rem;font-weight:700;border-radius:99px;padding:1px 9px;margin-right:6px;color:#fff}
+.log .ty.takas{background:var(--ok)} .log .ty.devir{background:var(--warn)}
+.log ul{margin:6px 0 0;padding-left:18px;font-size:.9rem}
+.foot{margin-top:22px;color:var(--muted);font-size:.8rem}
+dialog{border:0;border-radius:14px;padding:0;width:min(560px,calc(100vw - 20px));max-height:92vh;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.dlg{padding:16px 16px 14px}
+.dlg h2{margin:0 0 10px;font-size:1.1rem;color:var(--brand-ink)}
+.field{margin:0 0 10px}
+.field label,.field .lab{display:block;font-weight:600;font-size:.88rem;margin-bottom:3px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg label{border:1px solid var(--line-strong);border-radius:10px;padding:8px 10px;cursor:pointer;font-weight:400;margin:0}
+.seg input{position:absolute;opacity:0}
+.seg label:has(input:checked){border-color:var(--brand);background:var(--brand-soft)}
+.seg label:has(input:focus-visible){outline:3px solid #1b1b1b;outline-offset:2px}
+.seg b{display:block}
+.seg span{font-size:.8rem;color:var(--muted)}
+.msg{border-radius:8px;padding:8px 10px;margin:8px 0;font-size:.9rem}
+.msg.err{background:#FDECEE;color:#8A1228;border:1px solid #F3C2C9}
+.msg.ok{background:var(--ok-soft);color:#14524F;border:1px solid #BFE0DD}
+.dlg .btns{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#222;color:#fff;border-radius:99px;padding:8px 16px;font-size:.9rem;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+.manual{width:100%;min-height:140px;margin-top:8px;font:inherit;font-size:.85rem;padding:8px;border:1px solid var(--line-strong);border-radius:8px}
+@media (max-width:480px){.card{grid-template-columns:54px 1fr}.rooms .rn{flex-basis:100%}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Sınav Görev Bulucu</h1>
+  <p class="sub">2026-2027 Güz Dönemi · Final sınavları · 28 Aralık 2026 – 7 Ocak 2027</p>
+  <div class="tabs" role="tablist" id="tabs">
+    <button class="tab" role="tab" id="t-kisi" aria-selected="true" data-v="kisi">Kişiye göre</button>
+    <button class="tab" role="tab" id="t-gun" aria-selected="false" data-v="gun">Güne göre</button>
+    <button class="tab" role="tab" id="t-deg" aria-selected="false" data-v="deg">Değişiklikler<span class="n" id="degn" hidden></span></button>
+  </div>
+  <main id="view" aria-live="polite"></main>
+  <p class="foot">Gözetmen çizelgesi, Fakülte Sekreterliği’nin final sınavı listesinden hazırlanmıştır. Yapılan takas ve devirler yalnızca bu tarayıcıda saklanır; başkalarına iletmek için “Listeyi kopyala” düğmesini kullanın.</p>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlgt"><form method="dialog" class="dlg" id="dform" novalidate>
+  <h2 id="dlgt">Görev değişikliği</h2>
+  <div class="field"><span class="lab">Değişiklik türü</span>
+    <div class="seg">
+      <label><input type="radio" name="ctype" value="takas" checked><b>Takas</b><span>İki kişi birer görevi karşılıklı değişir</span></label>
+      <label><input type="radio" name="ctype" value="devir"><b>Devir</b><span>Bir kişi görevi üstlenir, karşılığında görev vermez</span></label>
+    </div></div>
+  <div class="field"><label for="selA">Görevini veren</label><select id="selA"></select></div>
+  <div class="field"><label for="selGive">Verilen görev</label><select id="selGive"></select></div>
+  <div class="field"><label for="selB" id="labB">Görevi alan</label><select id="selB"></select></div>
+  <div class="field" id="fGet"><label for="selGet">Karşılığında alınan görev</label><select id="selGet"></select></div>
+  <div id="dmsg" aria-live="polite"></div>
+  <div class="btns"><button type="button" class="btn" id="dcancel">Vazgeç</button><button type="button" class="btn pri" id="dok" disabled>Kaydet</button></div>
+</form></dialog>
+
+<dialog id="dlg2" aria-labelledby="d2t"><div class="dlg">
+  <h2 id="d2t">Listeyi elle kopyalayın</h2>
+  <p class="sub">Otomatik kopyalama bu tarayıcıda çalışmadı. Metni seçip kopyalayabilirsiniz.</p>
+  <textarea class="manual" id="manual" readonly></textarea>
+  <div class="btns"><button type="button" class="btn pri" id="d2close">Kapat</button></div>
+</div></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/*DATA*/
+const D = [{"d":"2026-12-28","t":"09:00","i":"Dr. Akif GÖÇMEN","n":18,"r":"Z-03 (Ek Bina)","rc":18,"s":["Dr. Akif GÖÇMEN"],"c":"Din ve Mitoloji"},{"d":"2026-12-28","t":"11:00","i":"Dr. Öğr. Üyesi Fatma GÖÇMEN","n":78,"r":"Z-01 (Ek Bina)","rc":40,"s":["Arş. Gör. Emre KARADAVUT"],"c":"Din Eğitimi"},{"d":"2026-12-28","t":"11:00","i":"Dr. Öğr. Üyesi Fatma GÖÇMEN","n":78,"r":"Z-02 (Ek Bina)","rc":38,"s":["Arş. Gör. Dr. Hümeyra ÖZTÜRK"],"c":"Din Eğitimi"},{"d":"2026-12-28","t":"13:00","i":"Prof. Dr. Mehmet TÖZLÜYURT","n":105,"r":"Z-27 (Ek Bina)","rc":35,"s":["Arş. Gör. Emre KARADAVUT"],"c":"Kelam"},{"d":"2026-12-28","t":"13:00","i":"Prof. Dr. Mehmet TÖZLÜYURT","n":105,"r":"Z-01 (Ek Bina)","rc":35,"s":["Arş. Gör. Dr. Hümeyra ÖZTÜRK"],"c":"Kelam"},{"d":"2026-12-28","t":"13:00","i":"Prof. Dr. Mehmet TÖZLÜYURT","n":105,"r":"Z-02 (Ek Bina)","rc":35,"s":["Dr. Öğr. Üyesi Fatma GÖÇMEN"],"c":"Kelam"},{"d":"2026-12-28","t":"15:00","i":"Dr. Öğr. Üyesi Fatma GÖÇMEN","n":157,"r":"Z-27 (Ek Bina)","rc":42,"s":["Arş. Gör. Dr. Elif BİLGE","Arş. Gör. Emre KARADAVUT"],"c":"Özel Öğretim Yöntemleri"},{"d":"2026-12-28","t":"15:00","i":"Dr. Öğr. Üyesi Fatma GÖÇMEN","n":157,"r":"Z-01 (Ek Bina)","rc":40,"s":["Arş. Gör. Dr. Murat ÖKTEM"],"c":"Özel Öğretim Yöntemleri"},{"d":"2026-12-28","t":"15:00","i":"Dr. Öğr. Üyesi Fatma GÖÇMEN","n":157,"r":"Z-02 (Ek Bina)","rc":40,"s":["Dr. Öğr. Üyesi Aliya MUTALLİM"],"c":"Özel Öğretim Yöntemleri"},{"d":"2026-12-28","t":"15:00","i":"Dr. Öğr. Üyesi Fatma GÖÇMEN","n":157,"r":"104 (Ek Bina)","rc":35,"s":["Arş. Gör. Dr. Rahime Eymen BAKIR"],"c":"Özel Öğretim Yöntemleri"},{"d":"2026-12-29","t":"09:00","i":"Dr. Öğr. Üyesi Talha ERDEM","n":47,"r":"Z-01 (Ek Bina)","rc":47,"s":["Arş. Gör. Dr. Tuğba ŞAHBAZ ALTINSOY"],"c":"Kur’an İlimleri ve Tefsir Usulü"},{"d":"2026-12-29","t":"09:00","i":"Dr. Öğr. Üyesi Nevriye Sümeyra ÇALIK","n":41,"r":"Z-02 (Ek Bina)","rc":41,"s":["Arş. Gör. Dr. Hümeyra ÖZTÜRK"],"c":"Kur’an İlimleri ve Tefsir Usulü"},{"d":"2026-12-29","t":"11:00","i":"Doç. Dr. Nilüfer ATEŞ","n":133,"r":"Z-27 (Ek Bina)","rc":48,"s":["Arş. Gör. Dr. Elif BİLGE","Arş. Gör. Dr. Murat ÖKTEM"],"c":"Osmanlı Türkçesi"},{"d":"2026-12-29","t":"11:00","i":"Doç. Dr. Nilüfer ATEŞ","n":133,"r":"Z-01 (Ek Bina)","rc":40,"s":["Arş. Gör. Emre KARADAVUT"],"c":"Osmanlı Türkçesi"},{"d":"2026-12-29","t":"11:00","i":"Doç. Dr. Nilüfer ATEŞ","n":133,"r":"Z-02 (Ek Bina)","rc":45,"s":["Arş. Gör. Dr. Hümeyra ÖZTÜRK"],"c":"Osmanlı Türkçesi"},{"d":"2026-12-29","t":"13:00","i":"Prof. Dr. Ömer DEMİR","n":70,"r":"Z-01 (Ek Bina)","rc":35,"s":["Arş. Gör. Dr. Tuğba ŞAHBAZ ALTINSOY"],"c":"Öğretim Teknolojileri"},{"d":"2026-12-29","t":"13:00","i":"Prof. Dr. Ömer DEMİR","n":70,"r":"Z-02 (Ek Bina)","rc":35,"s":["Dr. Öğr. Üyesi Fatma GÖÇMEN"],"c":"Öğretim Teknolojileri"},{"d":"2026-12-29","t":"15:00","i":"Dr. Öğr. Üyesi Abdulali ALIEV","n":167,"r":"Z-01 (Ek Bina)","rc":42,"s":["Dr. Öğr. Üyesi Talha ERDEM"],"c":"Dinler Tarihi"},{"d":"2026-12-29","t":"15:00","i":"Dr. Öğr. Üyesi Abdulali ALIEV","n":167,"r":"Z-02 (Ek Bina)","rc":40,"s":["Arş. Gör. Dr. Hümeyra ÖZTÜRK"],"c":"Dinler Tarihi"},{"d":"2026-12-29","t":"15:00","i":"Dr. Öğr. Üyesi Abdulali ALIEV","n":167,"r":"Z-27 (Ek Bina)","rc":45,"s":["Arş. Gör. Dr. Elif BİLGE","Arş. Gör. Dr. Murat ÖKTEM"],"c":"Dinler Tarihi"},{"d":"2026-12-29","t":"15:00","i":"Dr. Öğr. Üyesi Abdulali ALIEV","n":167,"r":"104 (Ek Bina)","rc":40,"s":["Arş. Gör. Emre KARADAVUT"],"c":"Dinler Tarihi"},{"d":"2026-12-30","t":"09:00","i":"Doç. Dr. Sezai BEKDEMİR","n":90,"r":"Z-27 (Ek Bina)","rc":45,"s":["Dr. Öğr. Üyesi Nevriye Sümeyra ÇALIK"],"c":"İslam İbadet Esasları"},{"d":"2026-12-30","t":"09:00","i":"Doç. Dr. Sezai BEKDEMİR","n":90,"r":"Z-01 (Ek Bina)","rc":45,"s":["Dr. Öğr. Üyesi Melek COŞGUN SOLAK"],"c":"İslam İbadet Esasları"},{"d":"2026-12-30","t":"11:00","i":"Arş. Gör. Dr. Murat ÖKTEM","n":27,"r":"Z-27 (Ek Bina)","rc":27,"s":["Arş. Gör. Dr. Tuğba ŞAHBAZ ALTINSOY"],"c":"Hadis I"},{"d":"2026-12-30","t":"11:00","i":"Doç. Dr. Yusuf AKGÜL","n":60,"r":"Z-01 (Ek Bina)","rc":30,"s":["Arş. Gör. Emre KARADAVUT"],"c":"Hadis I"},{"d":"2026-12-30","t":"11:00","i":"Doç. Dr. Yusuf AKGÜL","n":60,"r":"Z-02 (Ek Bina)","rc":30,"s":["Arş. Gör. Yeter ÖZDEMİR"],"c":"Hadis I"},{"d":"2026-12-30","t":"13:00","i":"Prof. Dr. Talip ÖZDEŞ","n":39,"r":"Z-01 (Ek Bina)","rc":39,"s":["Dr. Öğr. Üyesi Melek COŞGUN SOLAK"],"c":"Tefsir II"},{"d":"2026-12-30","t":"13:00","i":"Doç. Dr. Ali BİNOL","n":49,"r":"Z-27 (Ek Bina)","rc":49,"s":["Arş. Gör. Dr. Rahime Eymen BAKIR"],"c":"Tefsir II"},{"d":"2026-12-30","t":"15:00","i":"Doç. Dr. Sezai BEKDEMİR","n":152,"r":"Z-27 (Ek Bina)","rc":45,"s":["Arş. Gör. Emre KARADAVUT"],"c":"Fıkıh I"},{"d":"2026-12-30","t":"15:00","i":"Doç. Dr. Sezai BEKDEMİR","n":152,"r":"Z-01 (Ek Bina)","rc":40,"s":["Arş. Gör. Yeter ÖZDEMİR"],"c":"Fıkıh I"},{"d":"2026-12-30","t":"15:00","i":"Doç. Dr. Sezai BEKDEMİR","n":152,"r":"Z-02 (Ek Bina)","rc":35,"s":["Arş. Gör. Dr. Murat ÖKTEM"],"c":"Fıkıh I"},{"d":"2026-12-30","t":"15:00","i":"Doç. Dr. Sezai BEKDEMİR","n":152,"r":"104 (Ek Bina)","rc":32,"s":["Dr. Öğr. Üyesi Nevriye Sümeyra ÇALIK"],"c":"Fıkıh I"},{"d":"2026-12-31","t":"09:00","i":"Doç. Dr. Halil ÖZTÜRK","n":96,"r":"Z-27 (Ek Bina)","rc":36,"s":["Arş. Gör. Emre KARADAVUT"],"c":"İslam İnanç Esasları"},{"d":"2026-12-31","t":"09:00","i":"Doç. Dr. Halil ÖZTÜRK","n":96,"r":"Z-01 (Ek Bina)","rc":30,"s":["Arş. Gör. Dr. Hümeyra ÖZTÜRK"],"c":"İslam İnanç Esasları"},{"d":"2026-12-31","t":"09:00","i":"Doç. Dr. Halil ÖZTÜRK","n":96,"r":"Z-02 (Ek Bina)","rc":30,"s":["Dr. Öğr. Üyesi Hatice GÖKTAŞ"],"c":"İslam İnanç Esasları"},{"d":"2026-12-31","t":"11:00","i":"Prof. Dr. Abdulkadir DÜNDAR","n":61,"r":"Z-27 (Ek Bina)","rc":31,"s":["Arş. Gör. Dr. Rahime Eymen BAKIR"],"c":"İslam Sanatları Tarihi"},{"d":"2026-12-31","t":"11:00","i":"Prof. Dr. Abdulkadir DÜNDAR","n":61,"r":"Z-01 (Ek Bina)","rc":30,"s":["Arş. Gör. Yeter ÖZDEMİR"],"c":"İslam Sanatları Tarihi"},{"d":"2026-12-31","t":"15:00","i":"Doç. Dr. Halil ÖZTÜRK","n":161,"r":"Z-27 (Ek Bina)","rc":46,"s":["Arş. Gör. Emre KARADAVUT"],"c":"İslam Mezhepleri Tarihi"},{"d":"2026-12-31","t":"15:00","i":"Doç. Dr. Halil ÖZTÜRK","n":161,"r":"Z-01 (Ek Bina)","rc":40,"s":["Arş. Gör. Dr. Hümeyra ÖZTÜRK"],"c":"İslam Mezhepleri Tarihi"},{"d":"2026-12-31","t":"15:00","i":"Doç. Dr. Halil ÖZTÜRK","n":161,"r":"Z-02 (Ek Bina)","rc":35,"s":["Arş. Gör. Dr. Tuğba ŞAHBAZ ALTINSOY"],"c":"İslam Mezhepleri Tarihi"},{"d":"2026-12-31","t":"15:00","i":"Doç. Dr. Halil ÖZTÜRK","n":161,"r":"104 (Ek Bina)","rc":40,"s":["Arş. Gör. Dr. Murat ÖKTEM"],"c":"İslam Mezhepleri Tarihi"},{"d":"2027-01-04","t":"09:00","i":"Dr. Öğr. Üyesi Hüseyin YÜNER","n":9,"r":"Müzik Sınıfı","rc":null,"s":["Dr. Öğr. Üyesi Hüseyin YÜNER"],"c":"Temel Müzik Bilgisi"},{"d":"2027-01-04","t":"09:00","i":"Doç. Dr. Selahattin YAKUT","n":37,"r":"Z-01 (Ek Bina)","rc":40,"s":["Arş. Gör. Dr. Tuğba ŞAHBAZ ALTINSOY"],"c":"Kişilik ve Din"},{"d":"2027-01-04","t":"09:00","i":"Dr. Öğr. Üyesi Edibe BOYRAZ","n":27,"r":"Z-02 (Ek Bina)","rc":30,"s":["Dr. Öğr. Üyesi Edibe BOYRAZ"],"c":"Tasavvufta Karakter Eğitimi"},{"d":"2027-01-04","t":"09:00","i":"Dr. Öğr. Üyesi Abdulali ALIEV","n":11,"r":"Z-03 (Ek Bina)","rc":11,"s":["Dr. Öğr. Üyesi Abdulali ALIEV"],"c":"Genel Türk Din Tarihi"},{"d":"2027-01-04","t":"11:00","i":"Doç. Dr. Selahattin YAKUT","n":39,"r":"Z-27 (Ek Bina)","rc":39,"s":["Arş. Gör. Alper ÇIRPAN"],"c":"Psikolojiye Giriş"},{"d":"2027-01-04","t":"11:00","i":"Dr. Öğr. Üyesi Talha ERDEM","n":25,"r":"Z-01 (Ek Bina)","rc":25,"s":["Dr. Öğr. Üyesi Talha ERDEM"],"c":"Tefsir Çeşitleri"},{"d":"2027-01-04","t":"11:00","i":"Dr. Öğr. Üyesi Abdulali ALIEV","n":38,"r":"Z-02 (Ek Bina)","rc":24,"s":["Dr. Öğr. Üyesi Abdulali ALIEV"],"c":"Din Fenomenolojisi"},{"d":"2027-01-04","t":"13:00","i":null,"n":102,"r":"Z-27 (Ek Bina)","rc":42,"s":["Arş. Gör. Dr. Hümeyra ÖZTÜRK"],"c":"Ortak Dersler","k":1,"e":"15:00","note":"13:00–15:00"},{"d":"2027-01-04","t":"13:00","i":null,"n":102,"r":"Z-01 (Ek Bina)","rc":30,"s":["Dr. Öğr. Üyesi Aliya MUTALLİM"],"c":"Ortak Dersler","k":1,"e":"15:00","note":"13:00–15:00"},{"d":"2027-01-04","t":"13:00","i":null,"n":102,"r":"Z-02 (Ek Bina)","rc":30,"s":["Dr. Öğr. Üyesi Hatice GÖKTAŞ"],"c":"Ortak Dersler","k":1,"e":"15:00","note":"13:00–15:00"},{"d":"2027-01-04","t":"15:00","i":"Dr. Öğr. Üyesi Hüseyin YÜNER","n":12,"r":"Müzik Sınıfı","rc":null,"s":["Dr. Öğr. Üyesi Hüseyin YÜNER"],"c":"Cami Musikisi Uygulamaları"},{"d":"2027-01-04","t":"15:00","i":"Doç. Dr. Selahattin YAKUT","n":13,"r":"Z-03 (Ek Bina)","rc":13,"s":["Arş. Gör. Alper ÇIRPAN"],"c":"Dini Ahlaki Gelişim Psikolojisi"},{"d":"2027-01-04","t":"15:00","i":"Dr. Öğr. Üyesi Edibe BOYRAZ","n":47,"r":"Z-27 (Ek Bina)","rc":47,"s":["Dr. Öğr. Üyesi Edibe BOYRAZ"],"c":"Tasavvuf Psikolojisi"},{"d":"2027-01-04","t":"15:00","i":"Dr. Öğr. Üyesi Dadaş MUTALLİM","n":14,"r":"Z-04 (Ek Bina)","rc":14,"s":["Dr. Öğr. Üyesi Dadaş MUTALLİM"],"c":"İslam Öncesi Arap Tarihi ve Kültürü"},{"d":"2027-01-05","t":"09:00","i":null,"n":null,"r":"Z-27 (Ek Bina)","rc":42,"s":["Arş. Gör. Dr. Tuğba ŞAHBAZ ALTINSOY","Arş. Gör. Dr. Elif BİLGE"],"c":"Alan Dışı Dersler","k":1,"e":"10:45","note":"1. Grup 09:00–09:45 · 2. Grup 10:00–10:45"},{"d":"2027-01-05","t":"09:00","i":null,"n":null,"r":"Z-01 (Ek Bina)","rc":30,"s":["Arş. Gör. Yeter ÖZDEMİR"],"c":"Alan Dışı Dersler","k":1,"e":"10:45","note":"1. Grup 09:00–09:45 · 2. Grup 10:00–10:45"},{"d":"2027-01-05","t":"09:00","i":null,"n":null,"r":"Z-02 (Ek Bina)","rc":30,"s":["Arş. Gör. Dr. Rahime Eymen BAKIR"],"c":"Alan Dışı Dersler","k":1,"e":"10:45","note":"1. Grup 09:00–09:45 · 2. Grup 10:00–10:45"},{"d":"2027-01-05","t":"13:00","i":"Dr. Öğr. Üyesi Dadaş MUTALLİM","n":80,"r":"Z-27 (Ek Bina)","rc":40,"s":["Arş. Gör. Dr. Tuğba ŞAHBAZ ALTINSOY"],"c":"İslam Tarihi"},{"d":"2027-01-05","t":"13:00","i":"Dr. Öğr. Üyesi Dadaş MUTALLİM","n":80,"r":"Z-01 (Ek Bina)","rc":40,"s":["Arş. Gör. Alper ÇIRPAN"],"c":"İslam Tarihi"},{"d":"2027-01-05","t":"15:00","i":"Dr. Öğr. Üyesi Hatice GÖKTAŞ","n":158,"r":"Z-27 (Ek Bina)","rc":46,"s":["Arş. Gör. Alper ÇIRPAN"],"c":"İslam Felsefesi Tarihi"},{"d":"2027-01-05","t":"15:00","i":"Dr. Öğr. Üyesi Hatice GÖKTAŞ","n":158,"r":"Z-01 (Ek Bina)","rc":42,"s":["Arş. Gör. Dr. Murat ÖKTEM"],"c":"İslam Felsefesi Tarihi"},{"d":"2027-01-05","t":"15:00","i":"Dr. Öğr. Üyesi Hatice GÖKTAŞ","n":158,"r":"Z-02 (Ek Bina)","rc":35,"s":["Dr. Öğr. Üyesi Dadaş MUTALLİM"],"c":"İslam Felsefesi Tarihi"},{"d":"2027-01-05","t":"15:00","i":"Dr. Öğr. Üyesi Hatice GÖKTAŞ","n":158,"r":"104 (Ek Bina)","rc":35,"s":["Arş. Gör. Dr. Hümeyra ÖZTÜRK"],"c":"İslam Felsefesi Tarihi"},{"d":"2027-01-06","t":"09:00","i":"Prof. Dr. Talip ÖZDEŞ","n":39,"r":"Z-27 (Ek Bina)","rc":39,"s":["Öğr. Gör. Dr. Habip UZ"],"c":"Kur’an’ın Ana Konuları"},{"d":"2027-01-06","t":"09:00","i":"Dr. Öğr. Üyesi Abdulali ALIEV","n":23,"r":"Z-02 (Ek Bina)","rc":23,"s":["Dr. Öğr. Üyesi Abdulali ALIEV"],"c":"Din ve Mitoloji"},{"d":"2027-01-06","t":"09:00","i":"Dr. Öğr. Üyesi Yasin GÖKHAN","n":41,"r":"Z-01 (Ek Bina)","rc":41,"s":["Öğr. Gör. Münevver BAYRAM"],"c":"Translation and Interpretations of Quran"},{"d":"2027-01-06","t":"11:00","i":"Dr. Öğr. Üyesi İhsan Övge ÖZTÜRK","n":90,"r":"Z-27 (Ek Bina)","rc":30,"s":["Arş. Gör. Alper ÇIRPAN"],"c":"Eğitime Giriş"},{"d":"2027-01-06","t":"11:00","i":"Dr. Öğr. Üyesi İhsan Övge ÖZTÜRK","n":90,"r":"Z-01 (Ek Bina)","rc":30,"s":["Öğr. Gör. Enes MÜSLİM"],"c":"Eğitime Giriş"},{"d":"2027-01-06","t":"11:00","i":"Dr. Öğr. Üyesi İhsan Övge ÖZTÜRK","n":90,"r":"Z-02 (Ek Bina)","rc":30,"s":["Arş. Gör. Yeter ÖZDEMİR"],"c":"Eğitime Giriş"},{"d":"2027-01-06","t":"13:00","i":"Dr. Öğr. Üyesi İhsan Övge ÖZTÜRK","n":72,"r":"Z-27 (Ek Bina)","rc":36,"s":["Dr. Öğr. Üyesi Yunus ÇAKIR"],"c":"Eğitimde Ölçme ve Değerlendirme"},{"d":"2027-01-06","t":"13:00","i":"Dr. Öğr. Üyesi İhsan Övge ÖZTÜRK","n":72,"r":"Z-01 (Ek Bina)","rc":36,"s":["Dr. Öğr. Üyesi Adem YENER"],"c":"Eğitimde Ölçme ve Değerlendirme"},{"d":"2027-01-06","t":"15:00","i":"Dr. Öğr. Üyesi Hüseyin YÜNER","n":110,"r":"Z-27 (Ek Bina)","rc":40,"s":["Arş. Gör. Alper ÇIRPAN"],"c":"Dini Musiki"},{"d":"2027-01-06","t":"15:00","i":"Dr. Öğr. Üyesi Hüseyin YÜNER","n":110,"r":"Z-01 (Ek Bina)","rc":35,"s":["Öğr. Gör. Dr. İbrahim KILINÇER"],"c":"Dini Musiki"},{"d":"2027-01-06","t":"15:00","i":"Dr. Öğr. Üyesi Hüseyin YÜNER","n":110,"r":"Z-02 (Ek Bina)","rc":35,"s":["Arş. Gör. Yeter ÖZDEMİR"],"c":"Dini Musiki"},{"d":"2027-01-07","t":"09:00","i":"Dr. Öğr. Üyesi Münteha BEKİ","n":61,"r":"104 (Ek Bina)","rc":40,"s":["Arş. Gör. Yeter ÖZDEMİR"],"c":"Din Felsefesi"},{"d":"2027-01-07","t":"09:00","i":"Dr. Öğr. Üyesi Münteha BEKİ","n":61,"r":"Z-03 (Ek Bina)","rc":21,"s":["Arş. Gör. Dr. Tuğba ŞAHBAZ ALTINSOY"],"c":"Din Felsefesi"},{"d":"2027-01-07","t":"09:00","i":"Dr. Öğr. Üyesi Yasin GÖKHAN","n":108,"r":"Z-27 (Ek Bina)","rc":40,"s":["Dr. Öğr. Üyesi İhsan Övge ÖZTÜRK"],"c":"Din Felsefesi"},{"d":"2027-01-07","t":"09:00","i":"Dr. Öğr. Üyesi Yasin GÖKHAN","n":108,"r":"Z-01 (Ek Bina)","rc":35,"s":["Arş. Gör. Dr. Rahime Eymen BAKIR"],"c":"Din Felsefesi"},{"d":"2027-01-07","t":"09:00","i":"Dr. Öğr. Üyesi Yasin GÖKHAN","n":108,"r":"Z-02 (Ek Bina)","rc":33,"s":["Arş. Gör. Alper ÇIRPAN"],"c":"Din Felsefesi"},{"d":"2027-01-07","t":"11:00","i":"Prof. Dr. Gülhan TÜRK","n":88,"r":"Z-27 (Ek Bina)","rc":44,"s":["Arş. Gör. Dr. Rahime Eymen BAKIR","Arş. Gör. Dr. Elif BİLGE"],"c":"Arap Dili ve Edebiyatı I"},{"d":"2027-01-07","t":"11:00","i":"Prof. Dr. Gülhan TÜRK","n":88,"r":"Z-01 (Ek Bina)","rc":44,"s":["Arş. Gör. Yeter ÖZDEMİR"],"c":"Arap Dili ve Edebiyatı I"},{"d":"2027-01-07","t":"13:00","i":"Prof. Dr. Gülhan TÜRK","n":78,"r":"Z-27 (Ek Bina)","rc":42,"s":["Arş. Gör. Dr. Rahime Eymen BAKIR","Arş. Gör. Dr. Elif BİLGE"],"c":"Arap Dili ve Belagatı III"},{"d":"2027-01-07","t":"13:00","i":"Prof. Dr. Gülhan TÜRK","n":78,"r":"Z-01 (Ek Bina)","rc":36,"s":["Dr. Öğr. Üyesi Münteha BEKİ"],"c":"Arap Dili ve Belagatı III"},{"d":"2027-01-07","t":"15:00","i":"Dr. Öğr. Üyesi Melek COŞGUN SOLAK","n":94,"r":"Z-27 (Ek Bina)","rc":34,"s":["Dr. Öğr. Üyesi İhsan Övge ÖZTÜRK"],"c":"Din Sosyolojisi"},{"d":"2027-01-07","t":"15:00","i":"Dr. Öğr. Üyesi Melek COŞGUN SOLAK","n":94,"r":"Z-01 (Ek Bina)","rc":30,"s":["Arş. Gör. Alper ÇIRPAN"],"c":"Din Sosyolojisi"},{"d":"2027-01-07","t":"15:00","i":"Dr. Öğr. Üyesi Melek COŞGUN SOLAK","n":94,"r":"Z-02 (Ek Bina)","rc":30,"s":["Dr. Öğr. Üyesi Münteha BEKİ"],"c":"Din Sosyolojisi"}];
+/*END DATA*/
+
+if (window.self !== window.top) document.documentElement.classList.add('framed');
+const LSKEY = 'gorev-degisiklik-final-2026-27';
+const TITLES = /^(?:(?:Prof\.|Doç\.|Dr\.|Öğr\.|Üyesi|Gör\.|Arş\.)\s*)+/;
+const keyOf = n => String(n || '').replace(TITLES, '').trim();
+const titleOf = n => { const m = String(n || '').match(TITLES); return m ? m[0].trim() : ''; };
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $ = id => document.getElementById(id);
+const collator = new Intl.Collator('tr');
+const pd = s => new Date(s + 'T00:00:00Z');
+const fDay = s => new Intl.DateTimeFormat('tr-TR', {timeZone:'UTC', day:'numeric', month:'long', weekday:'long'}).format(pd(s));
+const fShort = s => new Intl.DateTimeFormat('tr-TR', {timeZone:'UTC', day:'numeric', month:'short'}).format(pd(s)).replace('.', '');
+const fWd = s => new Intl.DateTimeFormat('tr-TR', {timeZone:'UTC', weekday:'short'}).format(pd(s));
+const mins = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+const todayStr = () => {
+  const q = new URLSearchParams(location.search).get('bugun');
+  if (/^\d{4}-\d\d-\d\d$/.test(q || '')) return q;
+  return new Intl.DateTimeFormat('en-CA', {timeZone:'Europe/Istanbul'}).format(new Date());
+};
+const TODAY = todayStr();
+
+/* ---- model ---- */
+const DAYS = [...new Set(D.map(r => r.d))].sort();
+const duties = [];            // one per supervisor slot
+D.forEach((r, ri) => r.s.forEach(name => duties.push({id: duties.length, ri, base: keyOf(name)})));
+const P = {};                 // key -> {key, title}
+const addP = full => { const k = keyOf(full); if (!k) return; if (!P[k]) P[k] = {key:k, title:titleOf(full)}; };
+D.forEach(r => { r.s.forEach(addP); if (r.i) addP(r.i); });
+const PEOPLE = Object.keys(P).sort(collator.compare);
+const R = d => D[d.ri];
+const startOf = d => mins(R(d).t);
+const endOf = d => R(d).e ? mins(R(d).e) : startOf(d) + 60;
+const cmpDuty = (a, b) => R(a).d.localeCompare(R(b).d) || startOf(a) - startOf(b) || R(a).r.localeCompare(R(b).r);
+const clock = d => R(d).t + (R(d).e && R(d).k ? '–' + R(d).e : '');
+const room = d => R(d).r;
+const dDesc = d => fShort(R(d).d) + ' ' + R(d).t + ' · ' + R(d).c + ' · ' + room(d).replace(' (Ek Bina)', '');
+
+/* ---- change log ---- */
+let LOG = [];
+try { LOG = JSON.parse(localStorage.getItem(LSKEY) || '[]'); if (!Array.isArray(LOG)) LOG = []; } catch (e) { LOG = []; }
+const saveLog = () => { try { localStorage.setItem(LSKEY, JSON.stringify(LOG)); } catch (e) {} };
+function conflictOf(person, owner) {
+  const mine = duties.filter(d => owner[d.id] === person).sort(cmpDuty);
+  for (let i = 0; i < mine.length; i++) for (let j = i + 1; j < mine.length; j++) {
+    const a = mine[i], b = mine[j];
+    if (R(a).d === R(b).d && startOf(a) < endOf(b) && startOf(b) < endOf(a)) return [a, b];
+  }
+  return null;
+}
+function replay(log) {
+  const owner = duties.map(d => d.base);
+  for (const e of log) {
+    for (const id of e.give) if (owner[id] !== e.a) return {err: 'Değişiklik sırası bozuldu: ' + e.a + ' artık bu görevi taşımıyor.'};
+    for (const id of e.get) if (owner[id] !== e.b) return {err: 'Değişiklik sırası bozuldu: ' + e.b + ' artık bu görevi taşımıyor.'};
+    e.give.forEach(id => owner[id] = e.b); e.get.forEach(id => owner[id] = e.a);
+    for (const p of [e.a, e.b]) { const c = conflictOf(p, owner); if (c) return {err: p + ' aynı saatte iki görev alıyor: ' + dDesc(c[0]) + ' ve ' + dDesc(c[1]) + '.'}; }
+  }
+  return {owner};
+}
+let OWN = duties.map(d => d.base);
+function recompute() {
+  let r = replay(LOG);
+  if (r.err) { LOG = []; saveLog(); r = replay(LOG); }   // a stored list that no longer fits this schedule is dropped
+  OWN = r.owner;
+  const n = $('degn'); n.hidden = !LOG.length; n.textContent = LOG.length;
+}
+const dutiesOf = p => duties.filter(d => OWN[d.id] === p).sort(cmpDuty);
+const changed = d => OWN[d.id] !== d.base;
+
+/* ---- state ---- */
+const S = {v: 'kisi', p: null, picking: true, q: '', day: DAYS.includes(TODAY) ? TODAY : DAYS[0], dq: ''};
+(function fromUrl() {
+  const k = new URLSearchParams(location.search).get('kisi');
+  if (k) { const f = PEOPLE.find(x => collator.compare(x, k.trim()) === 0 || x.toLocaleLowerCase('tr') === k.trim().toLocaleLowerCase('tr')); if (f) { S.p = f; S.picking = false; } }
+})();
+
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('on'), 2400); }
+
+/* ---- calendar export ---- */
+const icsEsc = s => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+function icsFold(line) { const out = []; let s = line; while (s.length > 74) { out.push(s.slice(0, 74)); s = ' ' + s.slice(74); } out.push(s); return out.join('\r\n'); }
+const utc = (d, m) => { const [y, mo, da] = R(d).d.split('-').map(Number); return new Date(Date.UTC(y, mo - 1, da, 0, m - 180)).toISOString().replace(/[-:]/g, '').replace(/\.\d+/, ''); };
+function icsFile(list, name) {
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//YOBU Ilahiyat//Sinav Gorev Bulucu//TR', 'CALSCALE:GREGORIAN'];
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  list.forEach(d => {
+    L.push('BEGIN:VEVENT', 'UID:gorev-' + d.id + '-' + R(d).d + '-' + R(d).t.replace(':', '') + '@ilahiyat.bozok', 'DTSTAMP:' + stamp,
+      'DTSTART:' + utc(d, startOf(d)), 'DTEND:' + utc(d, endOf(d)),
+      'SUMMARY:' + icsEsc('Sınav gözetmenliği: ' + R(d).c), 'LOCATION:' + icsEsc(room(d)),
+      'DESCRIPTION:' + icsEsc('Final sınavı gözetmenliği · ' + R(d).c + ' · ' + room(d)), 'END:VEVENT');
+  });
+  L.push('END:VCALENDAR');
+  const blob = new Blob([L.map(icsFold).join('\r\n') + '\r\n'], {type: 'text/calendar;charset=utf-8'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+
+/* ---- views ---- */
+function render() {
+  document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.v === S.v));
+  const v = S.v === 'kisi' ? viewKisi() : S.v === 'gun' ? viewGun() : viewDeg();
+  $('view').innerHTML = v;
+}
+function coWorkers(d, p) {
+  const r = R(d);
+  return duties.filter(x => x.id !== d.id && R(x).d === r.d && R(x).t === r.t && R(x).c === r.c && R(x).i === r.i && R(x).r === r.r && OWN[x.id] !== p).map(x => OWN[x.id]);
+}
+function dutyCard(d, p, opt) {
+  const r = R(d), past = r.d < TODAY, co = coWorkers(d, p);
+  return '<div class="card' + (past ? ' past' : '') + (changed(d) ? ' chg' : '') + '"><div class="tm">' + esc(r.t) + (r.e && r.k ? '<small>–' + esc(r.e) + '</small>' : '') + '</div><div>' +
+    '<div class="nm">' + esc(r.c) + '</div>' +
+    '<div class="meta">' + (r.i ? esc(keyOf(r.i)) + ' · ' : '') + (r.n ? r.n + ' öğrenci' : '') + (r.note ? (r.i || r.n ? ' · ' : '') + esc(r.note) : '') + '</div>' +
+    '<span class="room">' + esc(r.r) + '</span>' + (co.length ? '<div class="meta">Birlikte: ' + co.map(esc).join(', ') + '</div>' : '') +
+    (changed(d) ? '<div class="meta"><b>Değişti</b> · önceki: ' + esc(d.base) + '</div>' : '') + '</div>' +
+    '<div class="act"><button class="btn sm" data-act="chg" data-id="' + d.id + '">Görevi değiştir</button><button class="btn sm" data-act="ics1" data-id="' + d.id + '">Takvime ekle</button></div></div>';
+}
+function viewKisi() {
+  const list = PEOPLE.filter(k => !S.q || k.toLocaleLowerCase('tr').includes(S.q.toLocaleLowerCase('tr')));
+  const chips = list.map(k => { const n = dutiesOf(k).length; return '<button class="chip' + (n ? '' : ' zero') + '" data-act="pick" data-k="' + esc(k) + '">' + esc(k) + '<small>' + (n ? n + ' görev' : 'görev yok') + '</small></button>'; }).join('');
+  const picker = '<div class="field"><label class="vh" for="q">İsim ara</label><input type="search" id="q" placeholder="İsminizi yazın veya listeden seçin" value="' + esc(S.q) + '" autocomplete="off"></div>' +
+    '<div class="chips">' + (chips || '<span class="mutedbox">Eşleşen isim yok.</span>') + '</div>';
+  if (!S.p || S.picking) return picker;
+  const p = S.p, mine = dutiesOf(p), inst = D.filter(r => r.i && keyOf(r.i) === p);
+  const days = [...new Set(mine.map(d => R(d).d))];
+  let h = '<div class="person"><div class="row" style="justify-content:space-between"><div><h2>' + esc((P[p].title ? P[p].title + ' ' : '') + p) + '</h2>' +
+    '<div class="stats">' + (mine.length ? mine.length + ' gözetmenlik görevi · ' + days.length + ' gün' : 'Gözetmenlik göreviniz görünmüyor') + '</div></div>' +
+    '<button class="btn sm" data-act="other">Başka kişi</button></div></div>';
+  const td = mine.filter(d => R(d).d === TODAY);
+  const nx = mine.find(d => R(d).d > TODAY);
+  if (td.length) h += '<div class="banner today">Bugün ' + td.length + ' göreviniz var: ' + td.map(d => R(d).t).join(', ') + '</div>';
+  else if (nx) h += '<div class="banner next">Sıradaki göreviniz: ' + esc(fDay(R(nx).d)) + ', ' + esc(R(nx).t) + '</div>';
+  days.forEach(day => {
+    h += '<h3 class="daytitle">' + esc(fDay(day)) + (day === TODAY ? '<span class="tag">Bugün</span>' : '') + '</h3>';
+    mine.filter(d => R(d).d === day).forEach(d => h += dutyCard(d, p));
+  });
+  if (!mine.length) h += '<p class="mutedbox">Bu isme kayıtlı gözetmenlik görevi yok. Bir görev devralacaksanız “Değişiklikler” sekmesinden devir kaydedebilirsiniz.</p>';
+  else h += '<div class="row" style="margin-top:12px"><button class="btn" data-act="icsAll">Tüm görevlerimi takvime indir (.ics)</button></div>';
+  if (inst.length) {
+    const seen = new Set(); let t = '';
+    inst.forEach(r => { const k = r.d + r.t + r.c; if (seen.has(k)) return; seen.add(k); t += '<div class="card"><div class="tm">' + esc(r.t) + '</div><div><div class="nm">' + esc(r.c) + '</div><div class="meta">' + esc(fDay(r.d)) + (r.n ? ' · ' + r.n + ' öğrenci' : '') + '</div></div></div>'; });
+    h += '<div class="sect">Dersini verdiğiniz sınavlar</div>' + t;
+  }
+  return h;
+}
+function viewGun() {
+  const q = S.dq.toLocaleLowerCase('tr');
+  const dc = '<div class="daychips" role="group" aria-label="Gün">' + DAYS.map(d => {
+    const n = new Set(D.filter(r => r.d === d).map(r => r.t + r.c + r.i)).size;
+    return '<button class="dchip' + (d === TODAY ? ' today' : '') + '" aria-pressed="' + (d === S.day) + '" data-act="day" data-d="' + d + '"><span>' + esc(fWd(d)) + '</span><b>' + Number(d.slice(8)) + '</b><span>' + esc(fShort(d).replace(/^\d+\s*/, '')) + '</span></button>';
+  }).join('') + '</div>';
+  const s = '<div class="field"><label class="vh" for="dq">Ara</label><input type="search" id="dq" placeholder="Ders, hoca veya gözetmen ara" value="' + esc(S.dq) + '" autocomplete="off"></div>';
+  const ds = duties.filter(d => R(d).d === S.day);
+  const groups = new Map();
+  D.forEach((r, ri) => { if (r.d !== S.day) return; const k = r.t + '|' + r.c + '|' + (r.i || ''); if (!groups.has(k)) groups.set(k, {r, rows: []}); groups.get(k).rows.push(ri); });
+  const bySlot = {};
+  [...groups.values()].forEach(g => { (bySlot[g.r.t] = bySlot[g.r.t] || []).push(g); });
+  let h = dc + s + '<h3 class="daytitle">' + esc(fDay(S.day)) + '</h3>', any = false;
+  Object.keys(bySlot).sort().forEach(t => {
+    let block = '';
+    bySlot[t].forEach(g => {
+      const lis = g.rows.map(ri => ds.filter(d => d.ri === ri).map(d => ({d, who: OWN[d.id]})));
+      const text = (g.r.c + ' ' + (g.r.i || '') + ' ' + lis.flat().map(x => x.who).join(' ')).toLocaleLowerCase('tr');
+      if (q && !text.includes(q)) return;
+      any = true;
+      block += '<div class="course"><h3>' + esc(g.r.c) + '</h3><div class="meta">' + (g.r.i ? esc(keyOf(g.r.i)) : '') + (g.r.n ? (g.r.i ? ' · ' : '') + g.r.n + ' öğrenci' : '') + (g.r.note ? ' · ' + esc(g.r.note) : '') + '</div><ul class="rooms">' +
+        g.rows.map((ri, i) => '<li><span class="rn">' + esc(D[ri].r) + '</span><span class="who">' + lis[i].map(x => '<button data-act="pick" data-k="' + esc(x.who) + '">' + esc(x.who) + '</button>' + (changed(x.d) ? '<span class="ch">değişti</span>' : '')).join(', ') + '</span></li>').join('') + '</ul></div>';
+    });
+    if (block) h += '<div class="slot">' + esc(t) + (bySlot[t][0].r.e && bySlot[t][0].r.k ? '–' + esc(bySlot[t][0].r.e) : '') + '</div>' + block;
+  });
+  if (!any) h += '<p class="mutedbox">Bu günde eşleşen sınav yok.</p>';
+  return h;
+}
+function entryText(e) {
+  const g = e.give.map(id => dDesc(duties[id])), t = e.get.map(id => dDesc(duties[id]));
+  return (e.type === 'takas' ? 'TAKAS: ' + e.a + ' ⇄ ' + e.b : 'DEVİR: ' + e.a + ' → ' + e.b) + '\n' +
+    '  ' + e.a + (e.type === 'takas' ? ' verir: ' : ' devreder: ') + g.join(' | ') + (e.type === 'takas' ? '\n  ' + e.b + ' verir: ' + t.join(' | ') : '');
+}
+function viewDeg() {
+  let h = '<div class="row" style="justify-content:space-between;margin-bottom:10px"><div class="sub">Takas: iki kişi birer görevi karşılıklı değişir. Devir: bir kişi görevi karşılıksız üstlenir.</div></div>' +
+    '<div class="row" style="margin-bottom:12px"><button class="btn pri" data-act="new">Yeni değişiklik</button>' +
+    (LOG.length ? '<button class="btn" data-act="copy">Listeyi kopyala</button><button class="btn" data-act="clear">Tümünü sil</button>' : '') + '</div>';
+  if (!LOG.length) return h + '<p class="mutedbox">Henüz kayıtlı değişiklik yok.</p>';
+  LOG.forEach((e, i) => {
+    h += '<div class="log"><div class="row" style="justify-content:space-between"><div><span class="ty ' + e.type + '">' + (e.type === 'takas' ? 'Takas' : 'Devir') + '</span><b>' + esc(e.a) + (e.type === 'takas' ? ' ⇄ ' : ' → ') + esc(e.b) + '</b></div>' +
+      '<button class="btn sm" data-act="undo" data-i="' + i + '">Geri al</button></div><ul>' +
+      e.give.map(id => '<li>' + esc(e.a) + ' ' + (e.type === 'takas' ? 'veriyor' : 'devrediyor') + ': ' + esc(dDesc(duties[id])) + '</li>').join('') +
+      e.get.map(id => '<li>' + esc(e.b) + ' veriyor: ' + esc(dDesc(duties[id])) + '</li>').join('') + '</ul></div>';
+  });
+  return h;
+}
+
+/* ---- change dialog ---- */
+const dlg = $('dlg');
+function opts(p) {
+  const mine = dutiesOf(p), by = {};
+  mine.forEach(d => (by[R(d).d] = by[R(d).d] || []).push(d));
+  let h = '';
+  Object.keys(by).sort().forEach(day => {
+    if (by[day].length > 1) h += '<option value="day:' + day + '">Tüm gün · ' + esc(fDay(day)) + ' (' + by[day].length + ' görev)</option>';
+    by[day].forEach(d => h += '<option value="d:' + d.id + '">' + esc(dDesc(d)) + '</option>');
+  });
+  return h || '<option value="">(görevi yok)</option>';
+}
+function resolve(p, v) {
+  if (!v) return [];
+  if (v.startsWith('day:')) return dutiesOf(p).filter(d => R(d).d === v.slice(4)).map(d => d.id);
+  const id = Number(v.slice(2)); return OWN[id] === p ? [id] : [];
+}
+const ctype = () => dlg.querySelector('input[name=ctype]:checked').value;
+function fillPeople(sel, except, keep) {
+  sel.innerHTML = '<option value="">Seçin…</option>' + PEOPLE.filter(k => k !== except).map(k => '<option>' + esc(k) + '</option>').join('');
+  if (keep && keep !== except) sel.value = keep;
+}
+function openChange(a, giveVal) {
+  a = a || S.p || PEOPLE.find(k => dutiesOf(k).length) || PEOPLE[0];
+  $('selA').innerHTML = PEOPLE.map(k => '<option' + (k === a ? ' selected' : '') + '>' + esc(k) + '</option>').join('');
+  $('selGive').innerHTML = opts(a); if (giveVal) $('selGive').value = giveVal;
+  fillPeople($('selB'), a); $('selGet').innerHTML = '<option value="">(önce kişiyi seçin)</option>';
+  dlg.querySelector('input[value=takas]').checked = true;
+  syncGet(); sync(); dlg.showModal();
+}
+function build() {
+  const type = ctype(), a = $('selA').value, b = $('selB').value;
+  if (!b) return {msg: 'Görevi alacak kişiyi seçin.'};
+  if (a === b) return {err: 'İki kişi aynı olamaz.'};
+  const give = resolve(a, $('selGive').value);
+  if (!give.length) return {msg: 'Verilecek görevi seçin.'};
+  let get = [];
+  if (type === 'takas') {
+    get = resolve(b, $('selGet').value);
+    if (!get.length) return {err: b + ' adına kayıtlı görev yok; takas yapılamaz. Görev karşılıksız aktarılacaksa “Devir” seçin.'};
+    if (give.length !== get.length) return {err: 'Takasta iki tarafın görev sayısı eşit olmalı (' + give.length + ' ≠ ' + get.length + '). Sayılar farklıysa “Devir” kullanın.'};
+  }
+  const e = {type, a, b, give, get}, r = replay(LOG.concat([e]));
+  if (r.err) return {err: r.err};
+  return {entry: e};
+}
+function syncGet() {
+  const b = $('selB').value; $('selGet').innerHTML = b ? opts(b) : '<option value="">(önce kişiyi seçin)</option>';
+  const wantDay = $('selGive').value.startsWith('day:'), o = [...$('selGet').options].find(x => x.value.startsWith(wantDay ? 'day:' : 'd:'));
+  if (o) $('selGet').value = o.value;
+}
+function sync() {
+  const type = ctype(), a = $('selA').value;
+  $('fGet').hidden = type !== 'takas';
+  $('labB').textContent = type === 'takas' ? 'Takas yapılacak kişi' : 'Görevi devralan';
+  const r = build(), m = $('dmsg');
+  m.innerHTML = r.err ? '<div class="msg err">' + esc(r.err) + '</div>' : r.msg ? '<div class="msg">' + esc(r.msg) + '</div>' : '<div class="msg ok">' + esc(entryText(r.entry)).replace(/\n/g, '<br>') + '</div>';
+  $('dok').disabled = !r.entry;
+}
+$('selGet').addEventListener('change', sync);
+$('selGive').addEventListener('change', () => { syncGet(); sync(); });
+dlg.querySelectorAll('input[name=ctype]').forEach(x => x.addEventListener('change', sync));
+$('selA').addEventListener('change', () => { const a = $('selA').value; $('selGive').innerHTML = opts(a); fillPeople($('selB'), a, $('selB').value); syncGet(); sync(); });
+$('selB').addEventListener('change', () => { syncGet(); sync(); });
+$('dcancel').addEventListener('click', () => dlg.close());
+$('dok').addEventListener('click', () => {
+  const r = build(); if (!r.entry) return;
+  LOG.push(r.entry); saveLog(); recompute(); dlg.close(); render(); toast('Değişiklik kaydedildi');
+});
+
+/* ---- copy ---- */
+function copyText(t) {
+  const manual = () => { $('manual').value = t; $('dlg2').showModal(); $('manual').select(); };
+  if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(t).then(() => toast('Liste kopyalandı'), () => fallback()); } else fallback();
+  function fallback() {
+    try {
+      const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, t.length);
+      const ok = document.execCommand('copy'); ta.remove();
+      if (ok) toast('Liste kopyalandı'); else manual();
+    } catch (e) { manual(); }
+  }
+}
+$('d2close').addEventListener('click', () => $('dlg2').close());
+
+/* ---- events ---- */
+document.addEventListener('click', ev => {
+  const t = ev.target.closest('[data-act],.tab'); if (!t) return;
+  if (t.classList.contains('tab')) { S.v = t.dataset.v; render(); return; }
+  const a = t.dataset.act;
+  if (a === 'pick') { S.p = t.dataset.k; S.picking = false; S.v = 'kisi'; S.q = ''; try { history.replaceState(null, '', '?kisi=' + encodeURIComponent(S.p)); } catch (e) {} render(); window.scrollTo?.(0, 0); }
+  else if (a === 'other') { S.picking = true; render(); }
+  else if (a === 'day') { S.day = t.dataset.d; render(); }
+  else if (a === 'ics1') { const d = duties[+t.dataset.id]; icsFile([d], 'sinav-gorevi.ics'); }
+  else if (a === 'icsAll') icsFile(dutiesOf(S.p), 'sinav-gorevlerim.ics');
+  else if (a === 'chg') { const d = duties[+t.dataset.id]; openChange(OWN[d.id], 'd:' + d.id); }
+  else if (a === 'new') openChange(S.p);
+  else if (a === 'copy') copyText('Sınav görevi değişiklikleri · 2026-2027 Güz Finalleri\n\n' + LOG.map((e, i) => (i + 1) + '. ' + entryText(e)).join('\n\n'));
+  else if (a === 'clear') { if (confirm('Tüm değişiklikler silinsin mi?')) { LOG = []; saveLog(); recompute(); render(); } }
+  else if (a === 'undo') {
+    const i = +t.dataset.i, rest = LOG.filter((_, j) => j !== i), r = replay(rest);
+    if (r.err) { toast('Önce sonraki değişikliği geri alın'); return; }
+    LOG = rest; saveLog(); recompute(); render();
+  }
+});
+document.addEventListener('input', ev => {
+  if (ev.target.id === 'q') { S.q = ev.target.value; const pos = ev.target.selectionStart; render(); const q = $('q'); if (q) { q.focus(); q.setSelectionRange(pos, pos); } }
+  if (ev.target.id === 'dq') { S.dq = ev.target.value; const pos = ev.target.selectionStart; render(); const q = $('dq'); if (q) { q.focus(); q.setSelectionRange(pos, pos); } }
+});
+recompute(); render();
+</script>
+</body>
+</html>
